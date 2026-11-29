@@ -28,7 +28,7 @@ eframe = { version = "0.37.0", default-features = false, features = [
 fontdb = { version = "0.24.0", default-features = false, features = ["fs", "memmap"] }
 thiserror = "2.0.21"
 unit-prefix = "0.5.2"
-walkers = "0.65.0"
+walkers = "0.66.0"
 
 [dev-dependencies]
 # `std` alone: it holds the strategies the tests use, text from a pattern among
