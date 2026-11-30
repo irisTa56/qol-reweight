@@ -451,9 +451,9 @@ mod tests {
 
     use std::collections::{HashMap, HashSet};
     use std::fmt::Write as _;
-    use std::net::TcpListener;
-    use std::sync::Arc;
+    use std::net::{TcpListener, TcpStream};
     use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
     use std::thread;
     use std::time::{Duration, Instant};
 
@@ -617,11 +617,15 @@ mod tests {
         );
     }
 
-    /// A tile server on this machine that hangs up on whoever calls, and
-    /// counts the calls. The tool has no other address to ask for a tile.
+    /// A tile server on this machine that answers no call, and counts the
+    /// calls. It holds each call open until `hang_up`, and hangs up on every
+    /// call after that at once. The tool has no other address to ask for a
+    /// tile.
     struct DeadServer {
         port: u16,
         calls: Arc<AtomicUsize>,
+        /// The calls held open, `None` once the server has hung up.
+        held: Arc<Mutex<Option<Vec<TcpStream>>>>,
     }
 
     impl DeadServer {
@@ -629,14 +633,22 @@ mod tests {
             let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
             let port = listener.local_addr().expect("the port bound").port();
             let calls = Arc::new(AtomicUsize::new(0));
-            let counted = Arc::clone(&calls);
+            let held = Arc::new(Mutex::new(Some(Vec::new())));
+            let (counted, holding) = (Arc::clone(&calls), Arc::clone(&held));
             thread::spawn(move || {
-                for call in listener.incoming() {
-                    drop(call);
+                for call in listener.incoming().flatten() {
+                    if let Some(calls) = holding.lock().expect("not poisoned").as_mut() {
+                        calls.push(call);
+                    }
                     counted.fetch_add(1, Ordering::SeqCst);
                 }
             });
-            Self { port, calls }
+            Self { port, calls, held }
+        }
+
+        /// Hangs up on the calls held open and on every later one.
+        fn hang_up(&self) {
+            self.held.lock().expect("not poisoned").take();
         }
     }
 
@@ -661,15 +673,20 @@ mod tests {
 
     /// The map asks the server for tiles and gets none, and the meshes and
     /// the statements of the sources are on screen all the same, in the
-    /// frames before the server is called and in those after.
+    /// frames before the server hangs up and in those after.
     #[test]
     fn without_the_base_map_the_meshes_are_drawn_all_the_same() {
         let server = DeadServer::start();
         let port = server.port;
+        // The server holds the calls open until the window has settled: the
+        // map asks for a frame for each tile that did not come, and that many
+        // frames, arriving while the harness waits for the window to settle,
+        // would be more than it waits for.
         let mut window = window_with(dataset_of(&MESHES, &FILE), |context| {
             Some(HttpTiles::new(TilesAt { port }, context.clone()))
         });
         let at_first = meshes_drawn(&window);
+        server.hang_up();
 
         let asked = Instant::now();
         while server.calls.load(Ordering::SeqCst) == 0 {
