@@ -452,7 +452,6 @@ mod tests {
     use std::collections::{HashMap, HashSet};
     use std::fmt::Write as _;
     use std::net::{TcpListener, TcpStream};
-    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
     use std::thread;
     use std::time::{Duration, Instant};
@@ -617,13 +616,11 @@ mod tests {
         );
     }
 
-    /// A tile server on this machine that answers no call, and counts the
-    /// calls. It holds each call open until `hang_up`, and hangs up on every
-    /// call after that at once. The tool has no other address to ask for a
-    /// tile.
+    /// A tile server on this machine that answers no call. It holds each call
+    /// open until `hang_up`, and hangs up on every call after that at once.
+    /// The tool has no other address to ask for a tile.
     struct DeadServer {
         port: u16,
-        calls: Arc<AtomicUsize>,
         /// The calls held open, `None` once the server has hung up.
         held: Arc<Mutex<Option<Vec<TcpStream>>>>,
     }
@@ -632,18 +629,16 @@ mod tests {
         fn start() -> Self {
             let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
             let port = listener.local_addr().expect("the port bound").port();
-            let calls = Arc::new(AtomicUsize::new(0));
             let held = Arc::new(Mutex::new(Some(Vec::new())));
-            let (counted, holding) = (Arc::clone(&calls), Arc::clone(&held));
+            let holding = Arc::clone(&held);
             thread::spawn(move || {
                 for call in listener.incoming().flatten() {
                     if let Some(calls) = holding.lock().expect("not poisoned").as_mut() {
                         calls.push(call);
                     }
-                    counted.fetch_add(1, Ordering::SeqCst);
                 }
             });
-            Self { port, calls, held }
+            Self { port, held }
         }
 
         /// Hangs up on the calls held open and on every later one.
@@ -688,19 +683,24 @@ mod tests {
         let at_first = meshes_drawn(&window);
         server.hang_up();
 
-        let asked = Instant::now();
-        while server.calls.load(Ordering::SeqCst) == 0 {
+        // Once the window has settled, nothing but a tile that did not come
+        // asks for a frame, so the map has heard of one when a frame is asked
+        // for; it is then given frames until it asks for none.
+        let hung_up = Instant::now();
+        while !window.ctx.has_requested_repaint() {
             assert!(
-                asked.elapsed() < Duration::from_secs(10),
-                "the map asked the server for no tile"
+                hung_up.elapsed() < Duration::from_secs(10),
+                "the map heard of no tile that did not come"
             );
             thread::sleep(Duration::from_millis(20));
-            window.step();
         }
-        // Long enough for the map to hear that the tile did not come.
-        for _ in 0..10 {
-            thread::sleep(Duration::from_millis(20));
+        while window.ctx.has_requested_repaint() {
+            assert!(
+                hung_up.elapsed() < Duration::from_secs(10),
+                "the map went on asking for frames"
+            );
             window.step();
+            thread::sleep(Duration::from_millis(20));
         }
 
         assert_eq!(meshes_drawn(&window), at_first);
