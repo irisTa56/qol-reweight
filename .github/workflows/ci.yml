@@ -63,6 +63,10 @@ jobs:
   markdown-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # DEBUG: not for merge. Logs what mise downloads for rumdl, whose install
+    # fails with a checksum mismatch that changes on every run.
+    env:
+      MISE_VERBOSE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
@@ -74,6 +78,16 @@ jobs:
           cache: false
           install_args: rumdl
       - run: mise run qa:md
+      - name: "DEBUG: inspect the rumdl download"
+        if: always()
+        run: |
+          ls -la ~/.local/share/mise/downloads/rumdl/*/ || true
+          for f in ~/.local/share/mise/downloads/rumdl/*/*; do
+            file "$f"; sha256sum "$f"; head -c 512 "$f" | xxd | head -n 32
+          done
+          url=https://github.com/rvben/rumdl/releases/download/v0.3.10/rumdl-v0.3.10-x86_64-unknown-linux-gnu.tar.gz
+          curl -sSL -D - -o /tmp/curl.tar.gz "$url" | grep -i -E '^(HTTP|location|content-length|content-type)' || true
+          ls -l /tmp/curl.tar.gz; sha256sum /tmp/curl.tar.gz
 
   # On a pull request the action reads the PR's commits from one unpaginated API
   # page, so it scans only the first 30 (gitleaks/gitleaks-action#187), and it
