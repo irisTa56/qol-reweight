@@ -7,6 +7,7 @@
 
 Supersedes [0003](0003-lints-taken-from-beautifulrust-and-watched-upstream.md).
 0003 took the lines of BeautifulRust's `lints/lints.toml` as they are, and four of them leave a lint weaker than it is without them, which 0003 did not weigh.
+dotfiles' Rust rules have since made taking these lints where they are stricter than the defaults the rule for how a crate sets its lints ([their `Lints` section](https://github.com/irisTa56/dotfiles/blob/main/.claude/rules/rust.md#lints), checked 2026-12-02), and this decision applies that rule here.
 
 [BeautifulRust](https://github.com/morganlinton/BeautifulRust) ships the `rust-best-practices` skill, and with it the lints that check what of that skill a machine can check, as `lints/lints.toml` for `Cargo.toml` and `lints/clippy.toml` (both read at `b9718436`, the commit the pins in `Cargo.toml` and `clippy.toml` name, checked 2026-12-02).
 
