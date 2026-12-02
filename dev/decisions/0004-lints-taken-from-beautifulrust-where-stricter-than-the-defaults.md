@@ -25,8 +25,8 @@ dotfiles' Rust rules have since made taking these lints where they are stricter 
   - and in `clippy.toml`, `allow-expect-in-tests`, which loosens `expect_used`, a lint `lints.toml` itself sets to `allow`, and `allow-print-in-tests`, which loosens `print_stdout` and `print_stderr`, two of the library lints.
 - Under the lints that stay, with the settings of `clippy.toml` that stay, the code draws no warning (`cargo clippy --all-targets --locked -- -D warnings`, run 2026-12-02).
 - `qa:rust:clippy` runs clippy with `-D warnings` and is part of the gate every commit passes ([`mise.toml`](../../mise.toml)), so any lint added to the set fails commits until the code meets it.
-- Cargo's `[lints]` table takes entries from elsewhere only from a workspace root's `[workspace.lints]`, not from a file such as `lints.toml` or from a URL ([the manifest's `lints` section](https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section) and [the workspace's](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-lints-table)).
-- dotfiles' `upstream:pin-check`, which this repository's CI already runs, says when a path pinned in an upstream repository differs between the pinned commit and the upstream's default branch, and opens a pull request moving the pin ([its documentation](https://github.com/irisTa56/dotfiles/blob/main/tasks/README.md#upstreampin-check)).
+- Cargo's `[lints]` table takes entries from elsewhere only from a workspace root's `[workspace.lints]`, not from a file such as `lints.toml` or from a URL ([the manifest's `lints` section](https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section) and [the workspace's](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-lints-table), checked 2026-12-02).
+- dotfiles' `upstream:pin-check`, which this repository's CI already runs, says when a path pinned in an upstream repository differs between the pinned commit and the upstream's default branch, and opens a pull request moving the pin ([its documentation](https://github.com/irisTa56/dotfiles/blob/main/tasks/README.md#upstreampin-check), checked 2026-12-02).
 
 ## Decision
 
@@ -38,7 +38,7 @@ The lints are taken from the upstream files by these rules:
 - `clippy.toml` takes the settings of `lints/clippy.toml` that act on a lint `Cargo.toml` turns on.
 
 A marker beside each pins its upstream file at the commit it was taken from, so `upstream:pin-check` reports a change to either file, and not to the rest of `lints/`, and the pull request it opens is where the change is taken into this repository's files by hand, by the same rules, with the code changed to meet it.
-`Cargo.toml` adds one lint of its own, which the pin does not watch: cargo's `unused_dependencies`, at `deny`, since `-D warnings` in `qa:rust:clippy` reaches rustc's and clippy's lints and leaves a lint of cargo's a warning that passes; at `deny` it fails every cargo build, not the gate alone, so a crate is added in the commit that first uses it ([cargo's lints](https://doc.rust-lang.org/cargo/reference/lints.html#unused_dependencies)).
+`Cargo.toml` adds one lint of its own, which the pin does not watch: cargo's `unused_dependencies`, at `deny`, since `-D warnings` in `qa:rust:clippy` reaches rustc's and clippy's lints and leaves a lint of cargo's a warning that passes; at `deny` it fails every cargo build, not the gate alone, so a crate is added in the commit that first uses it ([cargo's lints](https://doc.rust-lang.org/cargo/reference/lints.html#unused_dependencies), and a run of cargo 1.100.0 on a scratch crate, 2026-12-02).
 
 ## Rejected alternatives
 

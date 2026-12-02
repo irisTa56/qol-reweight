@@ -47,15 +47,15 @@ egui_kittest = "0.37.0"
 # (https://github.com/irisTa56/dotfiles/blob/main/.claude/rules/rust.md#lints):
 # less those it marks as fitting a library only (two of which,
 # `missing_panics_doc` and `missing_errors_doc`, `pedantic` turns on all the
-# same), each at the stricter of its level there and the level it has without that line, from rustc's or
-# clippy's defaults or from `pedantic`; a line that would leave a lint at that
-# level is not written. So upstream's `all`, which would lower clippy's
-# `correctness` lints from `deny` to `warn`, and its `allow` for
-# `module_inception`, `must_use_candidate` and `enum_glob_use` are left out
-# with the rest. `upstream:pin-check` says when the upstream files change at
-# this pin; what changes there is taken by hand, by the same rule judged
-# against the clippy then installed, since `-D warnings` in `qa:rust:clippy`
-# would turn any lint added upstream into a failed commit.
+# same), each at the stricter of its level there and the level it has without
+# that line, from rustc's or clippy's defaults or from `pedantic`; a line that
+# would leave a lint at that level is not written. So upstream's `all`, which
+# would lower clippy's `correctness` lints from `deny` to `warn`, and its
+# `allow` for `module_inception`, `must_use_candidate` and `enum_glob_use` are
+# left out with the rest. `upstream:pin-check` says when the upstream files
+# change at this pin; what changes there is taken by hand, by the same rule
+# judged against the clippy then installed, since `-D warnings` in
+# `qa:rust:clippy` would turn any lint added upstream into a failed commit.
 # upstream: git::https://github.com/morganlinton/BeautifulRust.git//lints/lints.toml?ref=b9718436d77ee7bcf17cdcb6aa27628feb95d97a
 [lints.rust]
 missing_debug_implementations = "warn"
@@ -88,8 +88,8 @@ as_conversions = "warn"
 # cargo build, not the gate alone, so a crate is added in the commit that first
 # uses it. It does not look at `[dev-dependencies]`, nor at a crate another
 # dependency also depends on, such as `thiserror`, which cargo takes for one
-# named to set its version or features (rust-lang/cargo#16935). A cargo older than 1.100 ignores the table
-# and says so.
+# named to set its version or features (rust-lang/cargo#16935). A cargo older
+# than 1.100 ignores the table and says so.
 # https://doc.rust-lang.org/cargo/reference/lints.html#unused_dependencies
 [lints.cargo]
 unused_dependencies = "deny"
