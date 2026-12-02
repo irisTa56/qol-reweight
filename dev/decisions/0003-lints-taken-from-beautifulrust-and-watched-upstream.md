@@ -1,6 +1,6 @@
 # 0003. Take BeautifulRust's lints for an application, and watch them upstream rather than follow them
 
-- Status: Accepted
+- Status: Superseded by [0004](0004-lints-taken-from-beautifulrust-where-stricter-than-the-defaults.md)
 - Date: 2026-11-21
 
 ## Context
