@@ -156,7 +156,7 @@ jobs:
   # `tasks/README.md`, `upstream:pin-check`). The lints' pins go to
   # `upstream-pin-bump-lints` as a draft, since the change they point to is
   # taken into Cargo.toml and clippy.toml by hand on that branch before it is
-  # marked ready (dev/decisions/0003). Only the pull request a run opens is a
+  # marked ready (dev/decisions/0004). Only the pull request a run opens is a
   # draft: a later move pushed onto one already marked ready wants its change
   # taken in too before the merge. Every other pin, the tasks' in mise.toml and
   # any added later, goes to `upstream-pin-bump` as an ordinary pull request,
