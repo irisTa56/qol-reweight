@@ -17,7 +17,7 @@ csv = "1.4.0"
 # - `default_fonts`: egui's own fonts, which draw what the Japanese font lacks
 # - `links`: opens a link in the browser when it is clicked
 # - `wgpu`: draws the window
-eframe = { version = "0.37.0", default-features = false, features = [
+eframe = { version = "0.38.0", default-features = false, features = [
     "accesskit",
     "default_fonts",
     "links",
@@ -40,7 +40,7 @@ proptest = { version = "1.11.0", default-features = false, features = ["std"] }
 # For macOS alone, as the tests that drive the window are: elsewhere the tool
 # has no font to state the map's sources in, and shows no map.
 [target.'cfg(target_os = "macos")'.dev-dependencies]
-egui_kittest = "0.37.0"
+egui_kittest = "0.38.0"
 
 # The lints of BeautifulRust's `lints/lints.toml`, by the rule for a crate's
 # lints in dotfiles' Rust rules
