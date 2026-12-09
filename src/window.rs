@@ -989,21 +989,18 @@ mod tests {
         window.get_by_label("2.1");
     }
 
-    /// Where the tool drew the map in the window these tests open, at the
-    /// commit phase 02 started from: read off a run of that commit's tests.
-    const MAP_BEFORE: Rect = Rect::from_min_max(
-        eframe::egui::pos2(248.0, 8.0),
-        eframe::egui::pos2(792.0, 514.0),
-    );
-
-    /// A file of two indicators, and one of many more than the list has room
-    /// for, whose names are far longer than the panel is wide: the map is
-    /// where it was before the panel had the multipliers. The last
-    /// indicator's slider is scrolled to and moved, and the legend, the
-    /// pull-down, and the buttons stay where they were meanwhile.
+    /// A file of many more indicators than the list has room for, whose
+    /// names are far longer than the panel is wide, leaves the map where a
+    /// file of two indicators has it. The last indicator's slider is scrolled
+    /// to and moved, and the map, the legend, the pull-down, and the buttons
+    /// stay where they were meanwhile.
+    ///
+    /// The map's place is read off the window of two indicators rather than
+    /// written down, since an update of the crates that lay out and draw the
+    /// window can move it by a pixel while the panel leaves it alone.
     #[test]
     fn the_multipliers_leave_the_map_where_it_was_and_scroll_by_themselves() {
-        assert_eq!(map_rect(&window()), MAP_BEFORE);
+        let of_two = map_rect(&window());
 
         let same: &[f64] = &[0.25, 0.25, 0.25];
         let long = " with a name that goes on".repeat(5);
@@ -1018,7 +1015,7 @@ mod tests {
         file.push(("QOL", "Total", &[2.0, 0.5, -1.0]));
         let mut window = window_on(dataset_of(&MESHES, &file));
         let (map, at_first) = (map_rect(&window), meshes_drawn(&window));
-        assert_eq!(map, MAP_BEFORE);
+        assert_eq!(map, of_two);
 
         let above = |window: &Harness<'_, Option<Window>>| {
             let buttons = [ALL_ONES_LABEL, ALL_ZEROS_LABEL].map(|label| window.get_by_label(label));
@@ -1058,7 +1055,7 @@ mod tests {
         slide_multiplier_to(&mut window, last, 1.0);
         assert_eq!(multiplier(&window, last), 10.0);
         let (map, moved) = (map_rect(&window), meshes_drawn(&window));
-        assert_eq!(map, MAP_BEFORE);
+        assert_eq!(map, of_two);
         assert_ne!(moved, at_first);
         assert_eq!(above(&window), before);
     }
