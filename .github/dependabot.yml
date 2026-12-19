@@ -35,8 +35,14 @@ updates:
     allow:
       - dependency-type: "all"
     groups:
+      # These share egui's types, so they build only when they move together.
+      egui:
+        patterns: ["eframe", "egui*", "walkers"]
+      # No majors here, which for a 0.x crate include a new minor: each comes in a
+      # pull request of its own, so one that cannot land yet holds back only itself.
       crates:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
     commit-message:
       prefix: "build"
     pull-request-branch-name:
